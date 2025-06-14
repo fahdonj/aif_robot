@@ -13,7 +13,9 @@ fn main() -> ! {
 
     let mut serial_com_handler = SerialComHandler::new(serial);
 
-    loop {
+    serial_com_handler.hello_world();
 
+    loop {
+        serial_com_handler.process();
     }
 }
