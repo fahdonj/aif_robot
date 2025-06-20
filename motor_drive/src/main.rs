@@ -2,20 +2,20 @@
 #![no_main]
 
 use panic_halt as _;
-mod serial_com_handler;
-use crate::serial_com_handler::SerialComHandler;
+mod serial_com;
+use crate::serial_com::SerialCom;
 
 #[arduino_hal::entry]
 fn main() -> ! {
     let dp = arduino_hal::Peripherals::take().unwrap();
     let pins = arduino_hal::pins!(dp);
-    let serial = arduino_hal::default_serial!(dp, pins, 9600);
+    let serial_handle = arduino_hal::default_serial!(dp, pins, 9600);
 
-    let mut serial_com_handler = SerialComHandler::new(serial);
+    let mut serial_com = SerialCom::new(serial_handle);
 
-    serial_com_handler.hello_world();
+    serial_com.send_message("Hello World !");
 
     loop {
-        serial_com_handler.process();
+        serial_com.process();
     }
 }
