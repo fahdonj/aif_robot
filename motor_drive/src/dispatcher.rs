@@ -1,3 +1,3 @@
-pub trait CommandDispatcher {
+pub trait Dispatcher {
     fn dispatch(&self, message: &str);
 }

@@ -1,22 +1,22 @@
 use arduino_hal::{hal::port::{PD0, PD1}, pac::USART0, port::{mode::{Input, Output}, Pin}};
 use arduino_hal::prelude::*;
-use crate::command_dispatcher::CommandDispatcher;
+use crate::dispatcher::Dispatcher;
 
-pub struct SerialCom<D: CommandDispatcher>
+pub struct SerialCommunication<D: Dispatcher>
 {
     buffer: [u8; 16],
     buffer_index: usize,
     serial_handle: arduino_hal::Usart<USART0,Pin<Input,PD0>,Pin<Output,PD1>>,
-    command_dispatcher: D,
+    dispatcher: D,
 }
 
-impl <D: CommandDispatcher> SerialCom<D> {
-    pub fn new(serial: arduino_hal::Usart<USART0,Pin<Input,PD0>,Pin<Output,PD1>>, command_dispatcher: D) -> Self {
-        SerialCom {
+impl <D: Dispatcher> SerialCommunication<D> {
+    pub fn new(serial_handle: arduino_hal::Usart<USART0,Pin<Input,PD0>,Pin<Output,PD1>>, dispatcher: D) -> Self {
+        SerialCommunication {
             buffer: [0; 16], 
             buffer_index: 0,
-            serial_handle: serial,
-            command_dispatcher
+            serial_handle,
+            dispatcher
         }
     }
 
@@ -29,7 +29,6 @@ impl <D: CommandDispatcher> SerialCom<D> {
         }
 
         if byte == b'\r' {
-            // REFACTOR : PARSING SHOULD BE DONE BY COMMAND
             let message =  {
                 let raw_message = &self.buffer[..self.buffer_index];
                 match core::str::from_utf8(raw_message){
@@ -37,7 +36,7 @@ impl <D: CommandDispatcher> SerialCom<D> {
                     Err(e) => panic!("Invalid UTF-8 sequence: {}", e)
                 }
             };
-            self.command_dispatcher.dispatch(message);
+            self.dispatcher.dispatch(message);
             self.buffer_index = 0;
         
         } else if self.buffer_index < self.buffer.len() {

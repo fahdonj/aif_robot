@@ -2,11 +2,10 @@
 #![no_main]
 
 use panic_halt as _;
-mod serial_com;
-mod serial_command_dispatcher;
-mod command;
-mod command_dispatcher;
-use crate::{serial_com::SerialCom, serial_command_dispatcher::SerialCommandDispatcher};
+mod serial_communication;
+mod dispatcher;
+mod message_dispatcher;
+use crate::{serial_communication::SerialCommunication, message_dispatcher::MessageDispatcher};
 
 #[arduino_hal::entry]
 fn main() -> ! {
@@ -14,8 +13,8 @@ fn main() -> ! {
     let pins = arduino_hal::pins!(dp);
     let serial_handle = arduino_hal::default_serial!(dp, pins, 9600);
 
-    let command_dispatcher = SerialCommandDispatcher::new();
-    let mut serial_com = SerialCom::new(serial_handle, command_dispatcher);
+    let message_dispatcher = MessageDispatcher::new();
+    let mut serial_com = SerialCommunication::new(serial_handle, message_dispatcher);
 
     serial_com.publish("Hello World !");
 
