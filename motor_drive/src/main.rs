@@ -19,7 +19,7 @@ use crate::{array_of_controllers::ArrayOfControllers ,any_controller::AnyControl
 fn main() -> ! {
     let dp = arduino_hal::Peripherals::take().unwrap();
     let pins = arduino_hal::pins!(dp);
-    let serial_handle = arduino_hal::default_serial!(dp, pins, 9600);
+    let serial_port = arduino_hal::default_serial!(dp, pins, 9600);
 
     let mut controllers : ArrayOfControllers = [ 
         AnyController::MockMotorController(MockMotorController::new("Motor1")),
@@ -29,7 +29,7 @@ fn main() -> ! {
     ];
 
     let message_dispatcher = MessageDispatcher::new();
-    let mut serial_com = SerialCommunication::new(serial_handle, message_dispatcher);
+    let mut serial_com = SerialCommunication::new(serial_port, message_dispatcher);
 
     loop {
         serial_com.process(&mut controllers);

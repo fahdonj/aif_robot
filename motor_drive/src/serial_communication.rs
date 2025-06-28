@@ -6,23 +6,23 @@ pub struct SerialCommunication<D: Dispatcher>
 {
     buffer: [u8; 32],
     buffer_index: usize,
-    serial_handle: arduino_hal::Usart<USART0,Pin<Input,PD0>,Pin<Output,PD1>>,
+    serial_port: arduino_hal::Usart<USART0,Pin<Input,PD0>,Pin<Output,PD1>>,
     dispatcher: D,
 }
 
 impl <D: Dispatcher> SerialCommunication<D> {
-    pub fn new(serial_handle: arduino_hal::Usart<USART0,Pin<Input,PD0>,Pin<Output,PD1>>, dispatcher: D) -> Self {
+    pub fn new(serial_port: arduino_hal::Usart<USART0,Pin<Input,PD0>,Pin<Output,PD1>>, dispatcher: D) -> Self {
         SerialCommunication {
             buffer: [0; 32], 
             buffer_index: 0,
-            serial_handle,
+            serial_port,
             dispatcher
         }
     }
 
     pub fn process(&mut self, controllers: &mut ArrayOfControllers) {
 
-        let byte = nb::block!(self.serial_handle.read()).unwrap_infallible();
+        let byte = nb::block!(self.serial_port.read()).unwrap_infallible();
         
         if !byte.is_ascii(){
             return;
@@ -62,6 +62,6 @@ impl <D: Dispatcher> SerialCommunication<D> {
 
 impl <D: Dispatcher> SerialPublisher for SerialCommunication<D> {
     fn publish(&mut self, message: &str) {
-        ufmt::uwriteln!(self.serial_handle,"{}\r", message).unwrap_infallible();
+        ufmt::uwriteln!(self.serial_port,"{}\r", message).unwrap_infallible();
     }
 }
