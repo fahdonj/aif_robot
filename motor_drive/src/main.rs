@@ -5,6 +5,8 @@ use panic_halt as _;
 mod serial_communication;
 mod dispatcher;
 mod message_dispatcher;
+mod deserialized_message;
+mod command;
 use crate::{serial_communication::SerialCommunication, message_dispatcher::MessageDispatcher};
 
 #[arduino_hal::entry]
@@ -16,7 +18,7 @@ fn main() -> ! {
     let message_dispatcher = MessageDispatcher::new();
     let mut serial_com = SerialCommunication::new(serial_handle, message_dispatcher);
 
-    serial_com.publish("Hello World !");
+    serial_com.publish("Hello from Arduino !");
 
     loop {
         serial_com.process();

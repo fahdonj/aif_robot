@@ -1,4 +1,6 @@
 use crate::dispatcher::Dispatcher;
+use crate::deserialized_message::DeserializedMessage;
+use crate::command::Command;
 
 pub struct MessageDispatcher;
 
@@ -10,12 +12,13 @@ impl MessageDispatcher{
 
 impl Dispatcher for MessageDispatcher {
     fn dispatch(&self, message: &str) {
-        let cleaned = message.trim();
-        let mut parts = cleaned.split(' ');
-
-        // NEED TO CONTINUE CODE HERE
-        let _command = parts.next().unwrap_or("0");
-        let _arg1 = parts.next().unwrap_or("0").parse().unwrap_or(0);
-        let _arg2 = parts.next().unwrap_or("0").parse().unwrap_or(0);
+        let mut parts = message.trim().split_whitespace();
+        let _deserialized_message = DeserializedMessage {
+            command: Command::from_str(parts.next().unwrap_or("")) ,
+            arg1: parts.next().unwrap_or("0").parse().unwrap(),
+            arg2: parts.next().unwrap_or("0").parse().unwrap(),    
+            arg3: parts.next().unwrap_or("0").parse().unwrap(),
+            arg4: parts.next().unwrap_or("0").parse().unwrap(),         
+        };
     }
 }
