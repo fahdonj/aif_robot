@@ -1,3 +1,4 @@
+#[derive(PartialEq)]
 pub enum Command {
     NoCommand,
     SetMotorVelocity,
