@@ -2,18 +2,13 @@
 #![no_main]
 
 use panic_halt as _;
-mod serial_communication;
 mod dispatcher;
-mod message_dispatcher;
-mod deserialized_message;
-mod command;
 mod controller;
-mod mock_motor_controller;
-mod serial_publisher;
-mod any_controller;
-mod array_of_controllers;
-use crate::{array_of_controllers::ArrayOfControllers ,any_controller::AnyController, message_dispatcher::MessageDispatcher, mock_motor_controller::MockMotorController, serial_communication::SerialCommunication};
+mod motor;
+mod serial;
 
+use arduino_hal::simple_pwm::*;
+use crate::{controller::{AnyController, ArrayOfControllers, MockMotorController}, dispatcher::MessageDispatcher, serial::SerialCommunication};
 
 #[arduino_hal::entry]
 fn main() -> ! {
@@ -28,8 +23,13 @@ fn main() -> ! {
         AnyController::MockMotorController(MockMotorController::new("Motor4"))
     ];
 
-    let message_dispatcher = MessageDispatcher::new();
-    let mut serial_com = SerialCommunication::new(serial_port, message_dispatcher);
+    let mut serial_com = SerialCommunication::new(serial_port, MessageDispatcher::new());
+
+    // pins needed to control a motor 
+    let timer0 = Timer0Pwm::new(dp.TC0, Prescaler::Prescale64);
+    let mut _in1_pin = pins.d8.into_output();
+    let mut _in2_pin = pins.d7.into_output();
+    let mut _pwm_pin = pins.d5.into_output().into_pwm(&timer0);
 
     loop {
         serial_com.process(&mut controllers);

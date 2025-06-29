@@ -1,6 +1,6 @@
 use arduino_hal::{hal::port::{PD0, PD1}, pac::USART0, port::{mode::{Input, Output}, Pin}};
 use arduino_hal::prelude::*;
-use crate::{array_of_controllers::ArrayOfControllers, dispatcher::Dispatcher, serial_publisher::SerialPublisher};
+use crate::{controller::ArrayOfControllers, dispatcher::Dispatcher, serial::SerialPublisher};
 
 pub struct SerialCommunication<D: Dispatcher>
 {

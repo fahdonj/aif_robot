@@ -1,8 +1,5 @@
-use crate::array_of_controllers::ArrayOfControllers;
-use crate::controller::Controller;
-use crate::dispatcher::Dispatcher;
-use crate::deserialized_message::DeserializedMessage;
-use crate::command::Command;
+use crate::{controller::{ArrayOfControllers, Controller}, dispatcher::{Command, DeserializedMessage, Dispatcher}};
+
 
 pub struct MessageDispatcher;
 impl MessageDispatcher{

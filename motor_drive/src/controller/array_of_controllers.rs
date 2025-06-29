@@ -1,3 +1,3 @@
-use crate::any_controller::AnyController;
+use crate::controller::AnyController;
 
 pub type ArrayOfControllers = [AnyController; 4];

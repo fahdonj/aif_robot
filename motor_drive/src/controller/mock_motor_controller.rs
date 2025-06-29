@@ -1,7 +1,5 @@
-use crate::command::Command;
-use crate::serial_publisher::SerialPublisher;
-use crate::deserialized_message::DeserializedMessage;
-use crate::controller::Controller;
+use crate::{controller::Controller, dispatcher::{Command, DeserializedMessage}, serial::SerialPublisher};
+
 pub struct MockMotorController {
     name: &'static str,
 }
@@ -16,7 +14,7 @@ impl MockMotorController {
 
 impl Controller for MockMotorController {
 
-    fn accept_and_handle(&self, deserialized_message: &DeserializedMessage) -> bool {   
+    fn accept_and_handle(&mut self, deserialized_message: &DeserializedMessage) -> bool {   
         deserialized_message.command == Command::SetMotorVelocity
     }
     fn process<S: SerialPublisher>(&self, serial: &mut S) {

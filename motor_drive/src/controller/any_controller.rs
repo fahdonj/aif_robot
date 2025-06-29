@@ -1,7 +1,5 @@
-use crate::controller::Controller;
-use crate::mock_motor_controller::MockMotorController;
-use crate::deserialized_message::DeserializedMessage;
-use crate::serial_publisher::SerialPublisher;
+use crate::{controller::{Controller, MockMotorController}, dispatcher::DeserializedMessage, serial::SerialPublisher};
+
 
 pub enum AnyController {
     MockMotorController(MockMotorController),
@@ -9,7 +7,7 @@ pub enum AnyController {
 }
 
 impl Controller for AnyController {
-    fn accept_and_handle(&self, deserialized_message: &DeserializedMessage) -> bool {
+    fn accept_and_handle(&mut self, deserialized_message: &DeserializedMessage) -> bool {
         match self {
             AnyController::MockMotorController(mock) => mock.accept_and_handle(deserialized_message),
         }

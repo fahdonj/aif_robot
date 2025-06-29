@@ -1,4 +1,4 @@
-use crate::command::Command;
+use crate::dispatcher::Command;
 
 pub struct DeserializedMessage {
     pub command: Command,
