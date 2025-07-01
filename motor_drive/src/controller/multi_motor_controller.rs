@@ -1,6 +1,5 @@
 use crate::{controller::Controller, dispatcher::{Command, DeserializedMessage}, serial::SerialPublisher};
 
-
 pub struct MultiMotorController;
 
 impl MultiMotorController {

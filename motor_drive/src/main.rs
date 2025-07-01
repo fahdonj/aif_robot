@@ -8,7 +8,7 @@ mod motor;
 mod serial;
 
 use arduino_hal::simple_pwm::*;
-use crate::{controller::{AnyController, ArrayOfControllers, MockMotorController}, dispatcher::MessageDispatcher, serial::SerialCommunication};
+use crate::{controller::{AnyController, ArrayOfControllers, MockMotorController}, dispatcher::MessageDispatcher, motor::{DcMotor, Motor}, serial::SerialCommunication};
 
 #[arduino_hal::entry]
 fn main() -> ! {
@@ -25,11 +25,23 @@ fn main() -> ! {
 
     let mut serial_com = SerialCommunication::new(serial_port, MessageDispatcher::new());
 
-    // pins needed to control a motor 
+    // Motor control first tests
     let timer0 = Timer0Pwm::new(dp.TC0, Prescaler::Prescale64);
-    let mut _in1_pin = pins.d8.into_output();
-    let mut _in2_pin = pins.d7.into_output();
-    let mut _pwm_pin = pins.d5.into_output().into_pwm(&timer0);
+    let in1_pin = pins.d8.into_output();
+    let in2_pin = pins.d7.into_output();
+    let pwm_pin = pins.d5.into_output().into_pwm(&timer0);
+    let mut motor = DcMotor::new(pwm_pin, in1_pin, in2_pin);
+
+    motor.set_direction(true);
+    motor.power(true);
+    motor.set_pwm(255);
+    arduino_hal::delay_ms(3000);
+    motor.set_pwm(0);
+    arduino_hal::delay_ms(1000);
+    motor.set_direction(false);
+    motor.set_pwm(127);
+    arduino_hal::delay_ms(3000);
+    motor.power(false);    
 
     loop {
         serial_com.process(&mut controllers);

@@ -1,17 +1,19 @@
-use arduino_hal::{hal::port::{PD0, PD1}, pac::USART0, port::{mode::{Input, Output}, Pin}};
+
+use arduino_hal::{hal::port::{PD0, PD1}, pac::USART0, port::{mode::{Input, Output}, Pin}, Usart};
 use arduino_hal::prelude::*;
+
 use crate::{controller::ArrayOfControllers, dispatcher::Dispatcher, serial::SerialPublisher};
 
 pub struct SerialCommunication<D: Dispatcher>
 {
     buffer: [u8; 32],
     buffer_index: usize,
-    serial_port: arduino_hal::Usart<USART0,Pin<Input,PD0>,Pin<Output,PD1>>,
+    serial_port: Usart<USART0,Pin<Input,PD0>,Pin<Output,PD1>>,
     dispatcher: D,
 }
 
 impl <D: Dispatcher> SerialCommunication<D> {
-    pub fn new(serial_port: arduino_hal::Usart<USART0,Pin<Input,PD0>,Pin<Output,PD1>>, dispatcher: D) -> Self {
+    pub fn new(serial_port: Usart<USART0,Pin<Input,PD0>,Pin<Output,PD1>>, dispatcher: D) -> Self {
         SerialCommunication {
             buffer: [0; 32], 
             buffer_index: 0,
