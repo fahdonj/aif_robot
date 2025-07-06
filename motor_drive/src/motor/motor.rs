@@ -6,4 +6,5 @@ pub trait Motor {
     fn set_velocity(&mut self, velocity: i16) -> Result<(), MotorError>;
     fn stop(&mut self,) -> Result<(), MotorError>;
     fn reset(&mut self) -> Result<(), MotorError>;
+    fn process(&mut self);
 }

@@ -2,7 +2,7 @@
 use arduino_hal::{hal::port::{PD0, PD1}, pac::USART0, port::{mode::{Input, Output}, Pin}, Usart};
 use arduino_hal::prelude::*;
 
-use crate::{controller::ArrayOfControllers, dispatcher::Dispatcher, serial::SerialPublisher};
+use crate::{controller::Controller, dispatcher::Dispatcher, serial::SerialPublisher};
 
 pub struct SerialCommunication<D: Dispatcher>
 {
@@ -12,17 +12,18 @@ pub struct SerialCommunication<D: Dispatcher>
     dispatcher: D,
 }
 
-impl <D: Dispatcher> SerialCommunication<D> {
+impl<D: Dispatcher> SerialCommunication<D>
+{
     pub fn new(serial_port: Usart<USART0,Pin<Input,PD0>,Pin<Output,PD1>>, dispatcher: D) -> Self {
         SerialCommunication {
             buffer: [0; 32], 
             buffer_index: 0,
             serial_port,
-            dispatcher
+            dispatcher,
         }
     }
 
-    pub fn process(&mut self, controllers: &mut ArrayOfControllers) {
+    pub fn process<C: Controller>(&mut self, controller: &mut C) {
 
         let byte = nb::block!(self.serial_port.read()).unwrap_infallible();
         
@@ -39,7 +40,7 @@ impl <D: Dispatcher> SerialCommunication<D> {
                 }
             };
 
-            let handled = self.dispatcher.dispatch(message, controllers);
+            let handled = self.dispatcher.dispatch(message, controller);
             
             self.publish(
                 if handled {
@@ -62,7 +63,8 @@ impl <D: Dispatcher> SerialCommunication<D> {
     }
 }
 
-impl <D: Dispatcher> SerialPublisher for SerialCommunication<D> {
+impl<D: Dispatcher> SerialPublisher for SerialCommunication<D> 
+{
     fn publish(&mut self, message: &str) {
         ufmt::uwriteln!(self.serial_port,"{}\r", message).unwrap_infallible();
     }

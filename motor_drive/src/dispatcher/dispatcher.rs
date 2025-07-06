@@ -1,5 +1,6 @@
-use crate::controller::ArrayOfControllers;
+use crate::controller::Controller;
 
-pub trait Dispatcher {
-    fn dispatch(&mut self, message: &str, controllers: &mut ArrayOfControllers) -> bool;
+pub trait Dispatcher
+{
+    fn dispatch<C: Controller>(&mut self, message: &str, controller: &mut C) -> bool;
 }
