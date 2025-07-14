@@ -2,6 +2,7 @@
 #![no_main]
 
 use panic_halt as _;
+mod common;
 mod dispatcher;
 mod controller;
 mod motor;

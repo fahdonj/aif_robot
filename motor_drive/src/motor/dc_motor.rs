@@ -1,11 +1,11 @@
 use core::marker::PhantomData;
 
 use arduino_hal::{port::{mode::{Output, PwmOutput}, Pin, PinOps}, simple_pwm::PwmPinOps};
-use crate::motor::{Motor, MotorError, MotorState};
+use crate::{common::State, motor::{Motor, MotorError}};
 
 pub struct DcMotor<TC, PWM: PwmPinOps<TC>, IN1: PinOps, IN2: PinOps> 
 {
-    state : MotorState,
+    state : State,
     set_velocity: i16,
     min_velocity: i16,
     max_velocity: i16,
@@ -22,7 +22,7 @@ impl<TC, PWM: PwmPinOps<TC>, IN1: PinOps, IN2: PinOps> DcMotor<TC, PWM, IN1, IN2
         in2_pin: Pin<Output, IN2>) -> Self {
 
         DcMotor{
-            state: MotorState::Off,
+            state: State::Idle,
             set_velocity: 0,
             min_velocity: -170, // RPM
             max_velocity: 170,  // RPM
@@ -51,11 +51,11 @@ impl<TC, PWM: PwmPinOps<TC>, IN1: PinOps, IN2: PinOps> DcMotor<TC, PWM, IN1, IN2
 impl<TC, PWM: PwmPinOps<TC>, IN1: PinOps, IN2: PinOps> Motor for  DcMotor<TC, PWM, IN1, IN2> {
     fn power_on(&mut self) -> Result<(), MotorError> {
         match self.state {
-            MotorState::Fault => Err(MotorError::Faulted),
-            MotorState::Running => Err(MotorError::AlreadyPowered),
-            MotorState::Off => {
+            State::Fault => Err(MotorError::Faulted),
+            State::Running => Err(MotorError::AlreadyPowered),
+            State::Idle => {
                 self.pwm_pin.enable();
-                self.state = MotorState::Running;
+                self.state = State::Running;
                 Ok(())
             }
         }
@@ -63,11 +63,11 @@ impl<TC, PWM: PwmPinOps<TC>, IN1: PinOps, IN2: PinOps> Motor for  DcMotor<TC, PW
 
     fn power_off(&mut self) -> Result<(), MotorError> {
         match self.state {
-            MotorState::Fault => Err(MotorError::Faulted),
-            MotorState::Off => Err(MotorError::AlreadyOff),
-            MotorState::Running => {
+            State::Fault => Err(MotorError::Faulted),
+            State::Idle => Err(MotorError::AlreadyOff),
+            State::Running => {
                 self.pwm_pin.disable();
-                self.state = MotorState::Off;
+                self.state = State::Idle;
                 Ok(())
             }
         }
@@ -75,9 +75,9 @@ impl<TC, PWM: PwmPinOps<TC>, IN1: PinOps, IN2: PinOps> Motor for  DcMotor<TC, PW
       
     fn set_velocity(&mut self, velocity: i16) -> Result<(), MotorError> {
         match self.state {
-            MotorState::Fault => Err(MotorError::Faulted),
-            MotorState::Off => Err(MotorError::NotPowered),
-            MotorState::Running => {
+            State::Fault => Err(MotorError::Faulted),
+            State::Idle => Err(MotorError::NotPowered),
+            State::Running => {
                 if velocity < self.min_velocity || velocity > self.max_velocity {
                     return Err(MotorError::VelocityOutOfBounds);
                 }
@@ -89,9 +89,9 @@ impl<TC, PWM: PwmPinOps<TC>, IN1: PinOps, IN2: PinOps> Motor for  DcMotor<TC, PW
     
     fn stop(&mut self,) -> Result<(), MotorError> {
         match self.state {
-            MotorState::Fault => Err(MotorError::Faulted),
-            MotorState::Off => Err(MotorError::NotPowered),
-            MotorState::Running => {
+            State::Fault => Err(MotorError::Faulted),
+            State::Idle => Err(MotorError::NotPowered),
+            State::Running => {
                 self.set_velocity = 0;
                 Ok(())
             }
@@ -100,16 +100,16 @@ impl<TC, PWM: PwmPinOps<TC>, IN1: PinOps, IN2: PinOps> Motor for  DcMotor<TC, PW
       
     fn reset(&mut self) -> Result<(), MotorError> {
         match self.state {
-            MotorState::Running | MotorState::Off => Err(MotorError::NotFaulted),
-            MotorState::Fault => {
-                self.state = MotorState::Off;
+            State::Running | State::Idle => Err(MotorError::NotFaulted),
+            State::Fault => {
+                self.state = State::Idle;
                 Ok(())
             }
         }
     }
 
     fn process(&mut self) {
-        if !(self.state == MotorState::Running) {
+        if !(self.state == State::Running) {
             return;
         }
         self.set_direction(self.set_velocity > 0);
