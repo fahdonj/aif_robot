@@ -1,5 +1,17 @@
 use crate::{controller::Controller, dispatcher::{Command, DeserializedMessage}, motor::Motor, serial::SerialPublisher};
 
+macro_rules! set_motor_power {
+    ($motor:expr, $arg:expr) => {
+        if $arg == 0 {
+            $motor.power_off();
+
+        } else if $arg == 1 {
+            $motor.power_on();
+
+        } //TODO: add else statement to handle not covered options
+    };
+}
+
 pub struct MultiMotorController<M1, M2, M3, M4>
 where
     M1: Motor,
@@ -38,15 +50,28 @@ where
     M4: Motor,
 {
     fn accept_and_handle(&mut self, deserialized_message: &DeserializedMessage) -> bool {
-        if !(deserialized_message.command == Command::SetMotorVelocity) {
-            return false
+        if (deserialized_message.command == Command::SetMotorVelocity) {
+            self.motor1.set_velocity(deserialized_message.arg1);
+            self.motor2.set_velocity(deserialized_message.arg2);
+            self.motor3.set_velocity(deserialized_message.arg3);
+            self.motor4.set_velocity(deserialized_message.arg4);
+        
+        } else if (deserialized_message.command == Command::EnableMotor) {
+            set_motor_power!(self.motor1, deserialized_message.arg1);                                
+            set_motor_power!(self.motor2, deserialized_message.arg2);
+            set_motor_power!(self.motor3, deserialized_message.arg3);
+            set_motor_power!(self.motor4, deserialized_message.arg4);
+
+        
+        } else if (deserialized_message.command == Command::ResetMotor) {
+            self.motor1.reset();
+            self.motor2.reset();
+            self.motor3.reset();
+            self.motor4.reset();
+
+        } else {
+            return false;
         }
-
-        self.motor1.set_velocity(deserialized_message.arg1);
-        self.motor2.set_velocity(deserialized_message.arg2);
-        self.motor3.set_velocity(deserialized_message.arg3);
-        self.motor4.set_velocity(deserialized_message.arg4);
-
         true
     }
 

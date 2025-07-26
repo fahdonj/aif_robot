@@ -10,7 +10,7 @@ mod serial;
 
 use arduino_hal::simple_pwm::*;
 
-use crate::{controller::MultiMotorController, dispatcher::MessageDispatcher, motor::DcMotor, serial::SerialCommunication};
+use crate::{controller::{Controller, MultiMotorController}, dispatcher::MessageDispatcher, motor::DcMotor, serial::SerialCommunication};
 
 #[arduino_hal::entry]
 fn main() -> ! {
@@ -31,7 +31,8 @@ fn main() -> ! {
         pins.d6.into_output().into_pwm(&timer0), 
         pins.d8.into_output(), 
         pins.d7.into_output());
-
+    
+    // NO HARDWARE CONNECTION (just for tests)
     let motor2 = DcMotor::new(
         pins.d5.into_output().into_pwm(&timer0), 
         pins.d3.into_output(), 
@@ -46,10 +47,12 @@ fn main() -> ! {
         pins.d9.into_output().into_pwm(&timer1), 
         pins.d11.into_output(), 
         pins.d2.into_output());
-
+    // NO HARDWARE CONNECTION (just for tests)
+    
     let mut controller = MultiMotorController::new(motor1, motor2, motor3, motor4);
 
     loop {
         serial_com.process(&mut controller);
+        controller.process(&mut serial_com);
     }
 }

@@ -7,7 +7,6 @@ pub struct DcMotor<TC, PWM: PwmPinOps<TC>, IN1: PinOps, IN2: PinOps>
 {
     state : State,
     set_velocity: i16,
-    min_velocity: i16,
     max_velocity: i16,
     pwm_pin: Pin<PwmOutput<TC>,PWM>,
     in1_pin: Pin<Output, IN1>,
@@ -24,7 +23,6 @@ impl<TC, PWM: PwmPinOps<TC>, IN1: PinOps, IN2: PinOps> DcMotor<TC, PWM, IN1, IN2
         DcMotor{
             state: State::Idle,
             set_velocity: 0,
-            min_velocity: -170, // RPM
             max_velocity: 170,  // RPM
             pwm_pin,
             in1_pin,
@@ -78,7 +76,7 @@ impl<TC, PWM: PwmPinOps<TC>, IN1: PinOps, IN2: PinOps> Motor for  DcMotor<TC, PW
             State::Fault => Err(MotorError::Faulted),
             State::Idle => Err(MotorError::NotPowered),
             State::Running => {
-                if velocity < self.min_velocity || velocity > self.max_velocity {
+                if velocity.abs() < self.max_velocity {
                     return Err(MotorError::VelocityOutOfBounds);
                 }
                 self.set_velocity = velocity;
@@ -115,7 +113,7 @@ impl<TC, PWM: PwmPinOps<TC>, IN1: PinOps, IN2: PinOps> Motor for  DcMotor<TC, PW
         self.set_direction(self.set_velocity > 0);
 
         let velocity_abs = self.set_velocity.abs() as u16;
-        let pwm_duty_cycle = (velocity_abs * 255 / 170) as u8; 
+        let pwm_duty_cycle = (velocity_abs * 255 / self.max_velocity as u16) as u8;
         
         self.set_pwm(pwm_duty_cycle);
     }
