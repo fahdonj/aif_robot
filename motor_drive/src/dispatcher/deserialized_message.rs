@@ -7,3 +7,9 @@ pub struct DeserializedMessage {
     pub arg3: i16,
     pub arg4: i16,    
 }
+
+impl DeserializedMessage {
+    pub fn serialize(&self) -> &str {
+        "TODO"
+    }
+}

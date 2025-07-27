@@ -76,7 +76,7 @@ impl<TC, PWM: PwmPinOps<TC>, IN1: PinOps, IN2: PinOps> Motor for  DcMotor<TC, PW
             State::Fault => Err(MotorError::Faulted),
             State::Idle => Err(MotorError::NotPowered),
             State::Running => {
-                if velocity.abs() < self.max_velocity {
+                if velocity.abs() > self.max_velocity {
                     return Err(MotorError::VelocityOutOfBounds);
                 }
                 self.set_velocity = velocity;

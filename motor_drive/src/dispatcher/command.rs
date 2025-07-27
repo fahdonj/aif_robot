@@ -16,4 +16,13 @@ impl Command {
             _ => Command::NoCommand,
         }
     }
+
+    pub fn as_str(&self) -> &str {
+        match self {
+            Command::SetMotorVelocity => "v",
+            Command::EnableMotor => "en",
+            Command::ResetMotor => "en",
+            Command::NoCommand => "",
+        }
+    }
 }
