@@ -2,7 +2,7 @@
 use arduino_hal::{hal::port::{PD0, PD1}, pac::USART0, port::{mode::{Input, Output}, Pin}, Usart};
 use arduino_hal::prelude::*;
 
-use crate::{controller::Controller, dispatcher::Dispatcher, serial::SerialPublisher};
+use crate::{controller::Controller, dispatcher::Dispatcher};
 
 pub struct SerialCommunication<D: Dispatcher>
 {
@@ -41,14 +41,6 @@ impl<D: Dispatcher> SerialCommunication<D>
             };
 
             let handled = self.dispatcher.dispatch(message, controller);
-            
-            self.publish(
-                if handled {
-                    "YESSS I FOUND A CONTROLLER FOR MY MESSAGE"
-                } else {
-                    "OHH NOOO ! No controller for me"
-                }
-            );
 
             self.buffer_index = 0;
         
@@ -60,12 +52,5 @@ impl<D: Dispatcher> SerialCommunication<D>
             self.buffer_index = 0;
 
         }
-    }
-}
-
-impl<D: Dispatcher> SerialPublisher for SerialCommunication<D> 
-{
-    fn publish(&mut self, message: &str) {
-        ufmt::uwriteln!(self.serial_port,"{}\r", message).unwrap_infallible();
     }
 }

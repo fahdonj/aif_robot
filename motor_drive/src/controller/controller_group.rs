@@ -1,4 +1,4 @@
-use crate::{controller::{AnyController, Controller}, dispatcher::{DeserializedMessage}, motor::Motor, serial::SerialPublisher};
+use crate::{controller::{AnyController, Controller}, dispatcher::{DeserializedMessage}, motor::Motor};
 
 pub struct ControllerGroup<M1, M2, M3, M4, const N: usize>
 where
@@ -40,9 +40,9 @@ where
         false
     }
 
-    fn process<S: SerialPublisher>(&mut self, serial: &mut S) {
+    fn process(&mut self) {
         for ctrl in self.controllers.iter_mut() {
-            ctrl.process(serial);
+            ctrl.process();
         }
     }
 }

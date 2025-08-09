@@ -1,4 +1,4 @@
-use crate::{controller::Controller, dispatcher::{Command, DeserializedMessage}, motor::Motor, serial::SerialPublisher};
+use crate::{controller::Controller, dispatcher::{Command, DeserializedMessage}, motor::Motor};
 
 macro_rules! set_motor_power {
     ($motor:expr, $arg:expr) => {
@@ -75,7 +75,7 @@ where
         true
     }
 
-    fn process<S: SerialPublisher>(&mut self, serial: &mut S) {
+    fn process(&mut self) {
         self.motor1.process();
         self.motor2.process();
         self.motor3.process();

@@ -1,4 +1,4 @@
-use crate::{controller::{Controller, MultiMotorController}, dispatcher::DeserializedMessage, motor::Motor, serial::SerialPublisher};
+use crate::{controller::{Controller, MultiMotorController}, dispatcher::DeserializedMessage, motor::Motor};
 
 pub enum AnyController<M1, M2, M3, M4>
 where
@@ -23,9 +23,9 @@ where
             AnyController::MultiMotorController(ctrl) => ctrl.accept_and_handle(deserialized_message),
         }
     }   
-    fn process<S: SerialPublisher>(&mut self, serial: &mut S) {
+    fn process(&mut self) {
         match self {
-            AnyController::MultiMotorController(ctrl) => ctrl.process(serial),
+            AnyController::MultiMotorController(ctrl) => ctrl.process(),
         }
     }
 }
