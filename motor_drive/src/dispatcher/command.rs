@@ -21,8 +21,20 @@ impl Command {
         match self {
             Command::SetMotorVelocity => "v",
             Command::EnableMotor => "en",
-            Command::ResetMotor => "en",
+            Command::ResetMotor => "re",
             Command::NoCommand => "",
+        }
+    }
+
+    pub fn response(&self, handled: bool) -> &'static str {
+        match (self, handled) {
+            (Command::EnableMotor, true) => "en 1",
+            (Command::EnableMotor, false) => "en 0",
+            (Command::SetMotorVelocity, true) => "v 1",
+            (Command::SetMotorVelocity, false) => "v 0",
+            (Command::ResetMotor, true) => "re 1",
+            (Command::ResetMotor, false) => "re 0",
+            _ => "unknown 0",
         }
     }
 }

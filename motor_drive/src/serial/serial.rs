@@ -23,3 +23,21 @@ macro_rules! publish_serial {
         }
     };
 }
+
+#[macro_export]
+macro_rules! read_serial_byte {
+    () => {
+        unsafe {
+            use crate::serial::SERIAL_PORT;
+            use arduino_hal::prelude::*;
+            let byte;
+            if let Some(port) = SERIAL_PORT.as_mut() {
+                byte = nb::block!(port.read()).unwrap_infallible();
+            }
+            else {
+                byte = 0;
+            }
+            byte
+        }
+    };
+}

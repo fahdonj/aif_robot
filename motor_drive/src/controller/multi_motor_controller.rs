@@ -61,14 +61,13 @@ where
             set_motor_power!(self.motor2, deserialized_message.arg2);
             set_motor_power!(self.motor3, deserialized_message.arg3);
             set_motor_power!(self.motor4, deserialized_message.arg4);
-
         
         } else if deserialized_message.command == Command::ResetMotor {
             self.motor1.reset();
             self.motor2.reset();
             self.motor3.reset();
             self.motor4.reset();
-
+        
         } else {
             return false;
         }

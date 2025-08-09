@@ -1,6 +1,4 @@
-pub mod serial2;
-pub mod serial_communication;
+pub mod serial;
 
-pub use serial2::SERIAL_PORT;
-pub use serial2::set_port;
-pub use serial_communication::SerialCommunication;
+pub use serial::SERIAL_PORT;
+pub use serial::set_port;
