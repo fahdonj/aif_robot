@@ -14,11 +14,11 @@ pub enum Command {
 }
 
 impl Command {
-    pub fn from_code(code: CommandCode) -> Self {
+    pub fn from_code(code: &[u8]) -> Self {
         match code {
-            CODE_SET_MOTOR_VELOCITY => Command::SetMotorVelocity,
-            CODE_ENABLE_MOTOR => Command::EnableMotor,
-            CODE_RESET_MOTOR => Command::ResetMotor,
+            x if x == CODE_SET_MOTOR_VELOCITY.as_slice() => Command::SetMotorVelocity,
+            x if x == CODE_ENABLE_MOTOR.as_slice() => Command::EnableMotor,
+            x if x == CODE_RESET_MOTOR.as_slice() => Command::ResetMotor,
             _ => Command::Unknown,
         }
     }

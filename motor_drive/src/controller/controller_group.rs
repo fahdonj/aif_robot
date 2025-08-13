@@ -1,4 +1,4 @@
-use crate::{controller::{AnyController, Controller}, dispatcher::{DeserializedMessage}, motor::Motor};
+use crate::{controller::{AnyController, Controller}, dispatcher::{CommandMessage}, motor::Motor};
 
 pub struct ControllerGroup<M1, M2, M3, M4, const N: usize>
 where
@@ -31,9 +31,9 @@ where
     M3: Motor,
     M4: Motor,
 {    
-    fn accept_and_handle(&mut self, deserialized_message: &DeserializedMessage) -> bool {
+    fn accept_and_handle(&mut self, command_message: &CommandMessage) -> bool {
         for ctrl in self.controllers.iter_mut() {
-            if ctrl.accept_and_handle(deserialized_message) {
+            if ctrl.accept_and_handle(command_message) {
                 return true
             }
         }

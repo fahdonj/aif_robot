@@ -4,15 +4,10 @@
 use panic_halt as _;
 use arduino_hal::simple_pwm::*;
 
-use crate::dispatcher::{Command, CommandMessage};
-
-
-// use crate::{controller::MultiMotorController, dispatcher::MessageDispatcher, motor::DcMotor};
-
-// mod common;
+mod common;
 mod dispatcher;
-// mod controller;
-// mod motor;
+mod controller;
+mod motor;
 mod serial;
 
 #[arduino_hal::entry]
@@ -52,19 +47,7 @@ fn main() -> ! {
     // Serial
     serial::set_port(arduino_hal::default_serial!(dp, pins, 9600));
 
-    let deserialized_message = CommandMessage {
-            command: Command::EnableMotor ,
-            arg1: 1000,
-            arg2: -2000,    
-            arg3: 3000,
-            arg4: -4000,         
-        };
-
-    let serialized_message = deserialized_message.serialize();
-
     publish_serial!("hello world \r".as_bytes());
-
-    publish_serial!(&serialized_message);
 
     loop {
     }

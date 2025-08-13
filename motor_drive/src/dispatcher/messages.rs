@@ -4,18 +4,29 @@ const SEPARATOR: u8 = b' ';
 const TERMINATOR: u8 = b'\r';
 
 pub struct CommandMessage {
-    pub command: Status,
+    pub command: Command,
     pub arg1: i16,
     pub arg2: i16,
     pub arg3: i16,
     pub arg4: i16,    
 }
 
-pub type ResponseSerializedMessage = [u8; 28];
+pub type ResponseSerializedMessage = [u8; 6];
 
 pub struct ResponseMessage {
     pub command: Command,
     pub success: bool,
+}
+
+impl ResponseMessage {
+    pub fn serialize(&self) -> ResponseSerializedMessage {
+        let mut serialized: ResponseSerializedMessage = [0; 6];
+        serialized[0..3].copy_from_slice(&self.command.as_code());
+        serialized[3] = SEPARATOR;
+        serialized[4] = if self.success {b'1'} else {b'0'};
+        serialized[5] = TERMINATOR;
+        serialized
+    }
 }
 
 pub type StatusSerializedMessage = [u8; 28];
@@ -58,6 +69,5 @@ impl StatusMessage {
         serialized[27] = TERMINATOR;
 
         serialized
-
     }
 }
