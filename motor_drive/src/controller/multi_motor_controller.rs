@@ -1,4 +1,4 @@
-use crate::{controller::Controller, dispatcher::{Command, DeserializedMessage}, motor::Motor};
+use crate::{controller::Controller, dispatcher::{Command, CommandMessage}, motor::Motor};
 
 macro_rules! set_motor_power {
     ($motor:expr, $arg:expr) => {
@@ -49,7 +49,7 @@ where
     M3: Motor,
     M4: Motor,
 {
-    fn accept_and_handle(&mut self, deserialized_message: &DeserializedMessage) -> bool {
+    fn accept_and_handle(&mut self, deserialized_message: &CommandMessage) -> bool {
         if deserialized_message.command == Command::SetMotorVelocity {
             self.motor1.set_velocity(deserialized_message.arg1);
             self.motor2.set_velocity(deserialized_message.arg2);

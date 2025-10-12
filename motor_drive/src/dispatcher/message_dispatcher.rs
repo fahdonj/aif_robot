@@ -1,4 +1,4 @@
-use crate::{controller::Controller, dispatcher::{Command, DeserializedMessage}, publish_serial, read_serial_byte};
+use crate::{controller::Controller, dispatcher::{Command, CommandMessage, ResponseMessage}, publish_serial, read_serial_byte};
 
 pub struct MessageDispatcher
 {
@@ -15,7 +15,7 @@ impl MessageDispatcher
         }
     }
 
-    pub fn process_byte<C: Controller>(&mut self, controller: &mut C) {
+    pub fn process<C: Controller>(&mut self, controller: &mut C) {
         let byte = read_serial_byte!();
         
         if !byte.is_ascii(){
@@ -32,7 +32,7 @@ impl MessageDispatcher
             };
 
             let response = self.dispatch(message, controller);
-            publish_serial!(response);
+            publish_serial!(&response.serialize());
 
             self.buffer_index = 0;
         
@@ -45,18 +45,18 @@ impl MessageDispatcher
         }
     }
 
-    fn dispatch<C: Controller>(&self, message: &str, controller: &mut C) -> &str {
+    fn dispatch<C: Controller>(&self, message: &str, controller: &mut C) -> ResponseMessage {
         let mut parts = message.trim().split_whitespace();
-        let deserialized_message = DeserializedMessage {
-            command: Command::from_str(parts.next().unwrap_or("")) ,
+        let command_message = CommandMessage {
+            command: Command::from_code(parts.next().unwrap_or("UNK").as_bytes()) ,
             arg1: parts.next().unwrap_or("0").parse().unwrap(),
             arg2: parts.next().unwrap_or("0").parse().unwrap(),    
             arg3: parts.next().unwrap_or("0").parse().unwrap(),
             arg4: parts.next().unwrap_or("0").parse().unwrap(),         
         };
 
-        let handled = controller.accept_and_handle(&deserialized_message);
+        let handled = controller.accept_and_handle(&command_message);
 
-        deserialized_message.command.response(handled)
+        ResponseMessage {command: command_message.command, success: handled}
     }
 }

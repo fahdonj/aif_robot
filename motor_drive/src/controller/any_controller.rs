@@ -1,4 +1,4 @@
-use crate::{controller::{Controller, MultiMotorController}, dispatcher::DeserializedMessage, motor::Motor};
+use crate::{controller::{Controller, MultiMotorController}, dispatcher::CommandMessage, motor::Motor};
 
 pub enum AnyController<M1, M2, M3, M4>
 where
@@ -18,9 +18,9 @@ where
     M3: Motor,
     M4: Motor,
 {
-    fn accept_and_handle(&mut self, deserialized_message: &DeserializedMessage) -> bool {
+    fn accept_and_handle(&mut self, command_message: &CommandMessage) -> bool {
         match self {
-            AnyController::MultiMotorController(ctrl) => ctrl.accept_and_handle(deserialized_message),
+            AnyController::MultiMotorController(ctrl) => ctrl.accept_and_handle(command_message),
         }
     }   
     fn process(&mut self) {
