@@ -1,12 +1,13 @@
 use core::marker::PhantomData;
 
 use arduino_hal::{port::{mode::{Output, PwmOutput}, Pin, PinOps}, simple_pwm::PwmPinOps};
-use crate::motor::{Motor, MotorFeedbackProvider, MotorMode, MotorState};
+use crate::motor::{Motor, MotorFeedbackProvider, MotorMode, MotorState, MotorError};
 
 pub struct DcMotor<TC, PWM: PwmPinOps<TC>, IN1: PinOps, IN2: PinOps> 
 {
     state : MotorState,
     mode : MotorMode,
+    error : MotorError,
     set_velocity: i16,
     act_velocity: i16,
     max_velocity: i16,
@@ -25,6 +26,7 @@ impl<TC, PWM: PwmPinOps<TC>, IN1: PinOps, IN2: PinOps> DcMotor<TC, PWM, IN1, IN2
         DcMotor{
             state: MotorState::Fault,
             mode: MotorMode::NoMode,
+            error: MotorError::NoError,
             set_velocity: 0,
             act_velocity: 0,
             max_velocity: 170,  // RPM
@@ -139,5 +141,9 @@ impl<TC, PWM: PwmPinOps<TC>, IN1: PinOps, IN2: PinOps> MotorFeedbackProvider for
 
     fn get_velocity(&self) -> i16 {
         self.act_velocity
+    }
+
+    fn get_error(&self) -> MotorError {
+        self.error
     }
 }
