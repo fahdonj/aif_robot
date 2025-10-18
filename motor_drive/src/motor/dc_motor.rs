@@ -117,4 +117,8 @@ impl<TC, PWM: PwmPinOps<TC>, IN1: PinOps, IN2: PinOps> Motor for  DcMotor<TC, PW
         
         self.set_pwm(pwm_duty_cycle);
     }
+
+    fn get_velocity(&self) -> i16 {
+        self.set_velocity
+    }
 }

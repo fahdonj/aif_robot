@@ -19,7 +19,7 @@ macro_rules! publish_serial {
             use arduino_hal::prelude::*;
 
             if let Some(port) = SERIAL_PORT.as_mut() {
-                ufmt::uwriteln!(port,"{}", message_str).unwrap_infallible();
+                ufmt::uwriteln!(port,"{}\r", message_str).unwrap_infallible();
             }
         }
     };

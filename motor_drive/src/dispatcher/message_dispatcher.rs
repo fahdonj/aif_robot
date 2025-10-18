@@ -15,9 +15,7 @@ impl MessageDispatcher
         }
     }
 
-    pub fn process<C: Controller>(&mut self, controller: &mut C) {
-        let byte = read_serial_byte!();
-        
+    pub fn process<C: Controller>(&mut self, controller: &mut C, byte: u8) {
         if !byte.is_ascii(){
             return;
         }
@@ -31,8 +29,10 @@ impl MessageDispatcher
                 }
             };
 
-            let response = self.dispatch(message, controller);
-            publish_serial!(&response.serialize());
+            // let response = self.dispatch(message, controller);
+            // publish_serial!(&response.serialize());
+
+            publish_serial!(message.as_bytes());
 
             self.buffer_index = 0;
         

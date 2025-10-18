@@ -48,12 +48,15 @@ fn main() -> ! {
     let mut message_dispatcher = MessageDispatcher::new();
 
     // Serial
-    serial::set_port(arduino_hal::default_serial!(dp, pins, 9600));
+    serial::set_port(arduino_hal::default_serial!(dp, pins, 115200));
 
     publish_serial!("hello world \r".as_bytes());
 
+
     loop {
-        message_dispatcher.process(&mut controller);
+        let byte= read_serial_byte!();
+        message_dispatcher.process(&mut controller, byte);
+        
         controller.process();
     }
 }

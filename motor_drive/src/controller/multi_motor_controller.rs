@@ -1,4 +1,4 @@
-use crate::{controller::Controller, dispatcher::{Command, CommandMessage}, motor::Motor};
+use crate::{controller::Controller, dispatcher::{status, Command, CommandMessage, Status, StatusMessage}, motor::Motor, publish_serial};
 
 macro_rules! set_motor_power {
     ($motor:expr, $arg:expr) => {
@@ -79,5 +79,15 @@ where
         self.motor2.process();
         self.motor3.process();
         self.motor4.process();
+
+        let velocity_status = StatusMessage {
+            status: Status::MotorVelocity,
+            arg1: self.motor1.get_velocity(),
+            arg2: self.motor2.get_velocity(),
+            arg3: self.motor3.get_velocity(),
+            arg4: self.motor4.get_velocity(),
+        };
+        //publish_serial!(&velocity_status.serialize());
+
     }
 }
