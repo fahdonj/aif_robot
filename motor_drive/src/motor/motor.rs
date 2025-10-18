@@ -1,10 +1,12 @@
-use crate::motor::MotorError;
+use crate::motor::{MotorFeedbackProvider, MotorMode};
 
-pub trait Motor {
-    fn power_on(&mut self) -> Result<(), MotorError>;
-    fn power_off(&mut self) -> Result<(), MotorError>;
-    fn set_velocity(&mut self, velocity: i16) -> Result<(), MotorError>;
-    fn reset(&mut self) -> Result<(), MotorError>;
-    fn process(&mut self);
-    fn get_velocity(&self) -> i16;
+pub trait Motor : MotorFeedbackProvider {
+    fn power_on(&mut self);
+    fn power_off(&mut self);
+    fn is_powered(&self) -> bool;
+    fn set_target_velocity(&mut self, velocity: i16);
+    fn set_mode(&mut self, mode: MotorMode);
+    fn stop(&mut self);
+    fn reset_fault(&mut self);
+    fn update(&mut self);
 }
