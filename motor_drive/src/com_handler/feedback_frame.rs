@@ -1,9 +1,11 @@
-use crate::motor::MotorFeedbackProvider;
+use crate::motor::{Motor, MotorFeedbackProvider, MotorGroup};
 
+#[repr(C)]
 pub struct MotorFeedback {
     pub state: u8,
     pub mode: u8,
     pub velocity: i16,
+    pub error: u8,
 }
 
 impl MotorFeedback {
@@ -12,22 +14,30 @@ impl MotorFeedback {
             state: motor.get_state() as u8,
             mode: motor.get_mode() as u8,
             velocity: motor.get_velocity() as i16,
+            error: motor.get_error() as u8,
         }
     }
 }
 
+#[repr(C)]
 pub struct FeedbackFrame {
     pub motors: [MotorFeedback; 4],
 }
 
 impl FeedbackFrame {
-    pub fn from_providers<T: MotorFeedbackProvider>(motors: &[T; 4]) -> Self {
+    pub fn from_group<M1, M2, M3, M4>(motor_group: &MotorGroup<M1, M2, M3, M4>) -> Self
+    where
+        M1: Motor,
+        M2: Motor,
+        M3: Motor,
+        M4: Motor,
+    {
         Self {
             motors: [
-                MotorFeedback::from_provider(&motors[0]),
-                MotorFeedback::from_provider(&motors[1]),
-                MotorFeedback::from_provider(&motors[2]),
-                MotorFeedback::from_provider(&motors[3]),
+                MotorFeedback::from_provider(&motor_group.motor1),
+                MotorFeedback::from_provider(&motor_group.motor2),
+                MotorFeedback::from_provider(&motor_group.motor3),
+                MotorFeedback::from_provider(&motor_group.motor4),
             ],
         }
     }

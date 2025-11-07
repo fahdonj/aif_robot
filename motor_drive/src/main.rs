@@ -2,6 +2,8 @@
 #![no_main]
 
 use panic_halt as _;
+use arduino_hal::simple_pwm::*;
+use crate::{com_handler::ComHandler, motor::{DcMotor, MotorGroup}};
 
 mod motor;
 mod com_handler;
@@ -9,5 +11,47 @@ mod serial;
 
 #[arduino_hal::entry]
 fn main() -> ! {
-    loop {}
+    // IO
+    let dp = arduino_hal::Peripherals::take().unwrap();
+    let pins = arduino_hal::pins!(dp);
+
+    // Serial
+    serial::set_port(arduino_hal::default_serial!(dp, pins, 9600));
+
+    // Timers for PWM
+    let timer0 = Timer0Pwm::new(dp.TC0, Prescaler::Prescale64);    
+    let timer1 = Timer1Pwm::new(dp.TC1, Prescaler::Prescale64);    
+
+    // NOT MAPPED TO IO FOR NOW
+    let motor2 = DcMotor::new(
+        pins.d5.into_output().into_pwm(&timer0), 
+        pins.d3.into_output(), 
+        pins.d4.into_output());        
+
+    let motor3 = DcMotor::new(
+        pins.d10.into_output().into_pwm(&timer1), 
+        pins.d12.into_output(), 
+        pins.d13.into_output());
+
+    let motor4 = DcMotor::new(
+        pins.d9.into_output().into_pwm(&timer1), 
+        pins.d11.into_output(), 
+        pins.d2.into_output());
+    // NOT MAPPED TO IO FOR NOW
+
+    let motor1 = DcMotor::new(
+        pins.d6.into_output().into_pwm(&timer0), 
+        pins.d8.into_output(), 
+        pins.d7.into_output());
+
+    let motor_group = MotorGroup::new(motor1, motor2, motor3, motor4);
+
+    // Com handler
+    let mut com_handler = ComHandler::new();
+
+    loop {
+        com_handler.send_feedback(&motor_group);
+
+        arduino_hal::delay_ms(1000);
+    }
 }

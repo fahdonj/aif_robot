@@ -26,11 +26,30 @@ macro_rules! publish_serial {
 }
 
 #[macro_export]
+macro_rules! send_serial_bytes {
+    ($bytes:expr) => {
+        let data: &[u8] = $bytes;
+
+        unsafe {
+            use crate::serial::SERIAL_PORT;
+            use arduino_hal::prelude::*;
+
+            if let Some(port) = SERIAL_PORT.as_mut() {
+                for &byte in data {
+                    nb::block!(port.write(byte)).unwrap_infallible();
+                }
+            }               
+        }
+    };
+}
+
+#[macro_export]
 macro_rules! read_serial_byte {
     () => {
         unsafe {
             use crate::serial::SERIAL_PORT;
             use arduino_hal::prelude::*;
+
             let byte;
             if let Some(port) = SERIAL_PORT.as_mut() {
                 byte = nb::block!(port.read()).unwrap_infallible();

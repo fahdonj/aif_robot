@@ -1,9 +1,12 @@
-use crate::motor::{MotorFeedbackProvider, MotorMode, MotorState};
+use crate::{com_handler::FeedbackFrame, motor::{Motor, MotorFeedbackProvider, MotorGroup}, send_serial_bytes};
 
-const FRAME_SIZE: usize = 16 + 1 + 1; // 16 bytes for motors + 1 byte ID + 1 byte CRC
+const PAYLOAD_SIZE: usize = core::mem::size_of::<FeedbackFrame>(); // 20 bytes
+const FRAME_ID_SIZE: usize = 2;
+const FRAME_SIZE: usize = 1 + FRAME_ID_SIZE + PAYLOAD_SIZE + 1; // 1 byte for START_MARKER and 1 byte for Checksum
+const START_MARKER: u8 = 0xAA;
 
 pub struct ComHandler {
-    frame_id : u8,
+    frame_id : u16,
 }
 
 impl ComHandler {
@@ -11,20 +14,55 @@ impl ComHandler {
         ComHandler{frame_id : 0}
     }
 
-    pub fn send_feedback<T: MotorFeedbackProvider>(&mut self, motors: &[T; 4]) {
-        ;
+    pub fn send_feedback<M1, M2, M3, M4>(&mut self, motor_group: &MotorGroup<M1, M2, M3, M4>) 
+    where
+        M1: Motor,
+        M2: Motor,
+        M3: Motor,
+        M4: Motor,    
+    
+    {
+        let frame = self.build_feedback_frame(motor_group);
+
+        send_serial_bytes!(&frame);
+        
+        self.frame_id = self.next_frame_id();
     }
 
-    fn build_feedback_frame<T: MotorFeedbackProvider>(&mut self, motors: &[T; 4]) -> [u8; FRAME_SIZE] {
-        [0; FRAME_SIZE]
+    fn build_feedback_frame<M1, M2, M3, M4>(&mut self, motor_group: &MotorGroup<M1, M2, M3, M4>) -> [u8; FRAME_SIZE] 
+    where
+        M1: Motor,
+        M2: Motor,
+        M3: Motor,
+        M4: Motor,    
+    {
+        let feedback_frame = FeedbackFrame::from_group(motor_group);
+        let frame_id_bytes = self.frame_id.to_be_bytes();
+
+        let mut payload = [0u8; PAYLOAD_SIZE + FRAME_ID_SIZE];
+        payload[0..2].copy_from_slice(&frame_id_bytes);
+        payload[2..].copy_from_slice(feedback_frame.as_bytes());
+
+        let checksum = self.compute_xorchecksum8(&payload);
+
+        let mut frame = [0u8; FRAME_SIZE];
+        frame[0] = START_MARKER;
+        frame[1..1 + payload.len()].copy_from_slice(&payload);
+        frame[FRAME_SIZE - 1] = checksum;
+
+        frame
     }
 
 
-    fn compute_crc(&self, data: &[u8]) -> u8 {
-        0
+    fn compute_xorchecksum8(&self, data: &[u8]) -> u8 {
+        let mut checksum: u8 = 0;
+        for &byte in data {
+            checksum^=byte;
+        }
+        checksum
     }
 
-    fn next_frame_id(&mut self) -> u8 {
-        0
-    }    
+    fn next_frame_id(&mut self) -> u16 {
+        self.frame_id + 1
+    }
 }

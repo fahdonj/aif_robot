@@ -17,41 +17,6 @@ pub struct DcMotor<TC, PWM: PwmPinOps<TC>, IN1: PinOps, IN2: PinOps>
     _timer: PhantomData<TC>,
 }
 
-impl<TC, PWM: PwmPinOps<TC>, IN1: PinOps, IN2: PinOps> DcMotor<TC, PWM, IN1, IN2>{
-    pub fn new(
-        pwm_pin: Pin<PwmOutput<TC>,PWM>,
-        in1_pin: Pin<Output, IN1>,
-        in2_pin: Pin<Output, IN2>) -> Self {
-
-        DcMotor{
-            state: MotorState::Fault,
-            mode: MotorMode::NoMode,
-            error: MotorError::NoError,
-            set_velocity: 0,
-            act_velocity: 0,
-            max_velocity: 170,  // RPM
-            pwm_pin,
-            in1_pin,
-            in2_pin,
-            _timer: PhantomData
-        }
-    }
-
-    fn set_pwm(&mut self, duty_cycle: u8) {
-        self.pwm_pin.set_duty(duty_cycle);
-    }
-
-    fn set_direction(&mut self, forward: bool) {
-        if forward {
-            self.in1_pin.set_high();
-            self.in2_pin.set_low();              
-        } else {
-            self.in1_pin.set_low();
-            self.in2_pin.set_high();             
-        }
-    }
-}
-
 impl<TC, PWM: PwmPinOps<TC>, IN1: PinOps, IN2: PinOps> Motor for  DcMotor<TC, PWM, IN1, IN2> {
     fn power_on(&mut self) {
         match self.state {
@@ -145,5 +110,40 @@ impl<TC, PWM: PwmPinOps<TC>, IN1: PinOps, IN2: PinOps> MotorFeedbackProvider for
 
     fn get_error(&self) -> MotorError {
         self.error
+    }
+}
+
+impl<TC, PWM: PwmPinOps<TC>, IN1: PinOps, IN2: PinOps> DcMotor<TC, PWM, IN1, IN2>{
+    pub fn new(
+        pwm_pin: Pin<PwmOutput<TC>,PWM>,
+        in1_pin: Pin<Output, IN1>,
+        in2_pin: Pin<Output, IN2>) -> Self {
+
+        DcMotor{
+            state: MotorState::Fault,
+            mode: MotorMode::NoMode,
+            error: MotorError::NoError,
+            set_velocity: 0,
+            act_velocity: 0,
+            max_velocity: 170,  // RPM
+            pwm_pin,
+            in1_pin,
+            in2_pin,
+            _timer: PhantomData
+        }
+    }
+
+    fn set_pwm(&mut self, duty_cycle: u8) {
+        self.pwm_pin.set_duty(duty_cycle);
+    }
+
+    fn set_direction(&mut self, forward: bool) {
+        if forward {
+            self.in1_pin.set_high();
+            self.in2_pin.set_low();              
+        } else {
+            self.in1_pin.set_low();
+            self.in2_pin.set_high();             
+        }
     }
 }
