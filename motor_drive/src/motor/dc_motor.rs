@@ -5,7 +5,7 @@ use crate::motor::{Motor, MotorFeedbackProvider, MotorMode, MotorState, MotorErr
 
 pub struct DcMotor<TC, PWM: PwmPinOps<TC>, IN1: PinOps, IN2: PinOps> 
 {
-    state : MotorState,
+    state : MotorState, 
     mode : MotorMode,
     error : MotorError,
     set_velocity: i16,
@@ -19,70 +19,63 @@ pub struct DcMotor<TC, PWM: PwmPinOps<TC>, IN1: PinOps, IN2: PinOps>
 
 impl<TC, PWM: PwmPinOps<TC>, IN1: PinOps, IN2: PinOps> Motor for  DcMotor<TC, PWM, IN1, IN2> {
     fn power_on(&mut self) {
-        match self.state {
-            MotorState::Running => {}
-            MotorState::Fault => {}            
-            MotorState::Idle => {
-                self.pwm_pin.enable();
-                self.state = MotorState::Running;
-            }
+        if self.state != MotorState::Idle {
+            return;
         }
+
+        self.pwm_pin.enable();
+        self.state = MotorState::Running;
     }
 
     fn power_off(&mut self) {
-        match self.state {
-            MotorState::Idle => {}
-            MotorState::Fault => {}            
-            MotorState::Running => {
-                self.pwm_pin.disable();
-                self.state = MotorState::Idle;
-            }
+        if self.state != MotorState::Running {
+            return;
         }
-    }  
+
+        self.pwm_pin.disable();
+        self.state = MotorState::Idle;  
+    }
 
     fn is_powered(&self) -> bool {
         self.state == MotorState::Running
     }
       
     fn set_target_velocity(&mut self, velocity: i16) {
-        match self.state {
-            MotorState::Idle => {}
-            MotorState::Fault => {}
-            MotorState::Running => {
-                if velocity.abs() > self.max_velocity {
-                    return;
-                }
-                self.set_velocity = velocity;
-            }
+        if self.state != MotorState::Running {
+            return;
         }
+        if velocity.abs() > self.max_velocity {
+            return;
+        }
+
+        self.set_velocity = velocity;
+        self.act_velocity = velocity; // temp
     }
 
     fn set_mode(&mut self, mode: MotorMode) {
-        ;
+        self.mode = mode;
     }
     
     fn stop(&mut self) {
-        match self.state {
-            MotorState::Idle => {}
-            MotorState::Fault => {}                       
-            MotorState::Running => {
-                self.set_velocity = 0;
-            }
+        if self.state != MotorState::Running {
+            return;
         }
-    }  
+
+        self.set_velocity = 0;
+        self.act_velocity = 0; // temp
+    }
       
     fn reset_fault(&mut self) {
-        match self.state {
-            MotorState::Idle => {}
-            MotorState::Running => {}      
-            MotorState::Fault => {
-                self.state = MotorState::Idle;
-            }
+        if self.state != MotorState::Fault {
+            return;
         }
+        self.state = MotorState::Idle;
+        self.set_velocity = 0;
+        self.act_velocity = 0;
     }
 
     fn update(&mut self) {
-        if !(self.state == MotorState::Running) {
+        if self.state != MotorState::Running {
             return;
         }
         self.set_direction(self.set_velocity > 0);

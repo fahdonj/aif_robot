@@ -16,7 +16,7 @@ fn main() -> ! {
     let pins = arduino_hal::pins!(dp);
 
     // Serial
-    serial::set_port(arduino_hal::default_serial!(dp, pins, 9600));
+    serial::set_port(arduino_hal::default_serial!(dp, pins, 115200));
 
     // Timers for PWM
     let timer0 = Timer0Pwm::new(dp.TC0, Prescaler::Prescale64);    
@@ -50,8 +50,6 @@ fn main() -> ! {
     let mut com_handler = ComHandler::new();
 
     loop {
-        com_handler.send_feedback(&motor_group);
-
-        arduino_hal::delay_ms(1000);
+        com_handler.run(&motor_group);
     }
 }

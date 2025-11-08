@@ -46,18 +46,21 @@ macro_rules! send_serial_bytes {
 #[macro_export]
 macro_rules! read_serial_byte {
     () => {
-        unsafe {
-            use crate::serial::SERIAL_PORT;
-            use arduino_hal::prelude::*;
 
-            let byte;
+        unsafe {
+            use arduino_hal::prelude::*;
+            use crate::serial::SERIAL_PORT;
+            use nb::Error as NbError;            
+            
             if let Some(port) = SERIAL_PORT.as_mut() {
-                byte = nb::block!(port.read()).unwrap_infallible();
+                match port.read() {
+                    Ok(byte) => Some(byte),
+                    Err(NbError::WouldBlock) => None, // no new data yet
+                    Err(NbError::Other(_)) => None,   // ignore other errors for now
+                }
+            } else {
+                None // serial port not initialized
             }
-            else {
-                byte = 0;
-            }
-            byte
         }
     };
 }
