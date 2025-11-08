@@ -1,14 +1,14 @@
 use crate::motor::{Motor, MotorFeedbackProvider, MotorGroup};
 
 #[repr(C)]
-pub struct MotorFeedback {
+pub struct FeedbackToComputer {
     pub state: u8,
     pub mode: u8,
     pub velocity: i16,
     pub error: u8,
 }
 
-impl MotorFeedback {
+impl FeedbackToComputer {
     pub fn from_provider<T: MotorFeedbackProvider>(motor: &T) -> Self {
         Self {
             state: motor.get_state() as u8,
@@ -21,7 +21,7 @@ impl MotorFeedback {
 
 #[repr(C)]
 pub struct FeedbackFrame {
-    pub motors: [MotorFeedback; 4],
+    pub motors: [FeedbackToComputer; 4],
 }
 
 impl FeedbackFrame {
@@ -34,10 +34,10 @@ impl FeedbackFrame {
     {
         Self {
             motors: [
-                MotorFeedback::from_provider(&motor_group.motor1),
-                MotorFeedback::from_provider(&motor_group.motor2),
-                MotorFeedback::from_provider(&motor_group.motor3),
-                MotorFeedback::from_provider(&motor_group.motor4),
+                FeedbackToComputer::from_provider(&motor_group.motor1),
+                FeedbackToComputer::from_provider(&motor_group.motor2),
+                FeedbackToComputer::from_provider(&motor_group.motor3),
+                FeedbackToComputer::from_provider(&motor_group.motor4),
             ],
         }
     }
@@ -51,3 +51,5 @@ impl FeedbackFrame {
         }
     }
 }
+
+
