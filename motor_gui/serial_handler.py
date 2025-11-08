@@ -2,7 +2,8 @@
 import serial
 import threading
 import time
-from data_types import MotorError, MotorMode, MotorState    
+from data_types import MotorError, MotorMode, MotorState, CommandFrame
+from shared_data import command_frame, command_lock   
 
 START_MARKER = 0xAA
 FRAME_ID_SIZE = 2
@@ -29,8 +30,10 @@ class SerialHandler:
             return
 
         # Start background reading thread
-        self.thread = threading.Thread(target=self.read_loop, daemon=True)
-        self.thread.start()
+        self.rx_thread = threading.Thread(target=self.read_loop, daemon=True)
+        self.tx_thread = threading.Thread(target=self.write_loop, daemon=True)
+        self.rx_thread.start()
+        self.tx_thread.start()
 
     def stop_process(self):
         self.running = False
@@ -56,7 +59,7 @@ class SerialHandler:
             # Process a complete frame
             if len(buffer) >= FRAME_SIZE:
                 frame = bytes(buffer[:FRAME_SIZE])
-                print("\n[SerialHandler] Raw frame: ", " ".join(f"{b:02X}" for b in frame))
+                print("\n[SerialHandler] Received frame: ", " ".join(f"{b:02X}" for b in frame))
 
                 buffer = buffer[FRAME_SIZE:]
                 if self.verify_checksum(frame):
@@ -64,6 +67,15 @@ class SerialHandler:
                     self.display_feedback(parsed)
                 else:
                     print("[SerialHandler] Invalid checksum.")
+
+    def write_loop(self):
+        while self.running and self.serial and self.serial.is_open:
+            with command_lock:  # 🔒 lock during access
+                if command_frame:
+                    frame = command_frame.to_bytes()
+            print("\n[SerialHandler] Sending frame: ", " ".join(f"{b:02X}" for b in frame))
+            self.serial.write(frame)
+            time.sleep(1)  # 50 ms
 
     def verify_checksum(self, frame: bytes) -> bool:
         if len(frame) != FRAME_SIZE:
@@ -122,12 +134,11 @@ class SerialHandler:
                 f"Err={error_name}"
             )
 
+# if __name__ == "__main__":
+#     handler = SerialHandler(PORT, BAUD)
 
-if __name__ == "__main__":
-    handler = SerialHandler(PORT, BAUD)
-
-    try:
-        while True:
-            time.sleep(0.1)
-    except KeyboardInterrupt:
-        handler.stop_process()
+#     try:
+#         while True:
+#             time.sleep(0.1)
+#     except KeyboardInterrupt:
+#         handler.stop_process()
