@@ -44,12 +44,12 @@ fn main() -> ! {
         pins.d8.into_output(), 
         pins.d7.into_output());
 
-    let motor_group = MotorGroup::new(motor1, motor2, motor3, motor4);
+    let mut motor_group = MotorGroup::new(motor1, motor2, motor3, motor4);
 
     // Com handler
     let mut com_handler = ComHandler::new();
 
     loop {
-        com_handler.run(&motor_group);
+        com_handler.run(&mut motor_group);
     }
 }

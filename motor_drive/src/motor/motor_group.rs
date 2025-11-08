@@ -1,4 +1,4 @@
-use crate::motor::Motor;
+use crate::{com_handler::{CommandFrame, command_frame::CommandFromComputer}, motor::{Motor, MotorMode}};
 
 pub struct MotorGroup<M1, M2, M3, M4>
 where
@@ -28,4 +28,34 @@ where
             motor4
         }
     }
+
+    pub fn handle_command(&mut self, command_frame: CommandFrame) {
+        apply_command_to_motor(&mut self.motor1, &command_frame.motors[0]);
+        apply_command_to_motor(&mut self.motor2, &command_frame.motors[1]);
+        apply_command_to_motor(&mut self.motor3, &command_frame.motors[2]);
+        apply_command_to_motor(&mut self.motor4, &command_frame.motors[3]);
+    }
+
+}
+
+fn apply_command_to_motor<T: Motor>(motor: &mut T, command: &CommandFromComputer) {
+    if command.power_on() {
+        motor.power_on();
+    } else {
+        motor.power_off();
+    }
+
+    if command.reset_fault() {
+        motor.reset_fault();
+    }
+
+    if command.stop() {
+        motor.stop();
+    }
+
+    if let Some(mode) = MotorMode::from_u8(command.new_mode) {
+        motor.set_mode(mode);
+    }
+
+    motor.set_target_velocity(command.target_velocity);
 }
