@@ -10,8 +10,7 @@ FEEDBACK_SIZE = 20   # 4 motors × 5 bytes each
 CHECKSUM_SIZE = 1
 FRAME_SIZE = 1 + FRAME_ID_SIZE + FEEDBACK_SIZE + CHECKSUM_SIZE
 PORT = '/dev/ttyACM0'
-BAUD = 9600
-
+BAUD = 115200
 class SerialHandler:
     def __init__(self, port, baudrate=9600, timeout=0.01):
         self.port = port
