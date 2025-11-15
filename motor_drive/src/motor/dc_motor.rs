@@ -1,9 +1,15 @@
 use core::marker::PhantomData;
 
-use arduino_hal::{port::{mode::{Output, PwmOutput}, Pin, PinOps}, simple_pwm::PwmPinOps};
+use arduino_hal::{port::{mode::{Input, Output, PwmOutput, Floating}, Pin, PinOps}, simple_pwm::PwmPinOps};
 use crate::motor::{Motor, MotorFeedbackProvider, MotorMode, MotorState, MotorError};
 
-pub struct DcMotor<TC, PWM: PwmPinOps<TC>, IN1: PinOps, IN2: PinOps> 
+pub struct DcMotor<TC, PWM, IN1, IN2, ENC_A, ENC_B>
+where
+    PWM: PwmPinOps<TC>,
+    IN1: PinOps,
+    IN2: PinOps,
+    ENC_A: PinOps,
+    ENC_B: PinOps,
 {
     state: MotorState, 
     mode: MotorMode, 
@@ -12,13 +18,23 @@ pub struct DcMotor<TC, PWM: PwmPinOps<TC>, IN1: PinOps, IN2: PinOps>
     set_velocity: i16,
     act_velocity: i16,
     max_velocity: i16,
+
     pwm_pin: Pin<PwmOutput<TC>,PWM>,
     in1_pin: Pin<Output, IN1>,
     in2_pin: Pin<Output, IN2>,
+    enc_a_pin: Pin<Input<Floating>, ENC_A>,
+    enc_b_pin: Pin<Input<Floating>, ENC_B>,    
     _timer: PhantomData<TC>,
 }
 
-impl<TC, PWM: PwmPinOps<TC>, IN1: PinOps, IN2: PinOps> Motor for  DcMotor<TC, PWM, IN1, IN2> {
+ impl<TC, PWM, IN1, IN2, ENC_A, ENC_B> Motor for DcMotor<TC, PWM, IN1, IN2, ENC_A, ENC_B>
+where
+    PWM: PwmPinOps<TC>,
+    IN1: PinOps,
+    IN2: PinOps,
+    ENC_A: PinOps,
+    ENC_B: PinOps,
+{
     fn power_on(&mut self) {
         if self.state != MotorState::Idle {
             return;
@@ -102,8 +118,14 @@ impl<TC, PWM: PwmPinOps<TC>, IN1: PinOps, IN2: PinOps> Motor for  DcMotor<TC, PW
     }
 }
 
-impl<TC, PWM: PwmPinOps<TC>, IN1: PinOps, IN2: PinOps> MotorFeedbackProvider for  DcMotor<TC, PWM, IN1, IN2> {
-
+impl<TC, PWM, IN1, IN2, ENC_A, ENC_B> MotorFeedbackProvider for  DcMotor<TC, PWM, IN1, IN2, ENC_A, ENC_B>
+where
+    PWM: PwmPinOps<TC>,
+    IN1: PinOps,
+    IN2: PinOps,
+    ENC_A: PinOps,
+    ENC_B: PinOps,
+{
     fn get_state(&self) -> MotorState {
         self.state
     }
@@ -121,11 +143,20 @@ impl<TC, PWM: PwmPinOps<TC>, IN1: PinOps, IN2: PinOps> MotorFeedbackProvider for
     }
 }
 
-impl<TC, PWM: PwmPinOps<TC>, IN1: PinOps, IN2: PinOps> DcMotor<TC, PWM, IN1, IN2>{
+impl<TC, PWM, IN1, IN2, ENC_A, ENC_B> DcMotor<TC, PWM, IN1, IN2, ENC_A, ENC_B>
+where
+    PWM: PwmPinOps<TC>,
+    IN1: PinOps,
+    IN2: PinOps,
+    ENC_A: PinOps,
+    ENC_B: PinOps,
+{    
     pub fn new(
         pwm_pin: Pin<PwmOutput<TC>,PWM>,
         in1_pin: Pin<Output, IN1>,
-        in2_pin: Pin<Output, IN2>) -> Self {
+        in2_pin: Pin<Output, IN2>,
+        enc_a_pin: Pin<Input<Floating>, ENC_A>,
+        enc_b_pin: Pin<Input<Floating>, ENC_B>) -> Self {
 
         DcMotor{
             state: MotorState::Fault,
@@ -138,6 +169,8 @@ impl<TC, PWM: PwmPinOps<TC>, IN1: PinOps, IN2: PinOps> DcMotor<TC, PWM, IN1, IN2
             pwm_pin,
             in1_pin,
             in2_pin,
+            enc_a_pin,
+            enc_b_pin,
             _timer: PhantomData
         }
     }

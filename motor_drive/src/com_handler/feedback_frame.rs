@@ -21,23 +21,19 @@ impl FeedbackToComputer {
 
 #[repr(C)]
 pub struct FeedbackFrame {
-    pub motors: [FeedbackToComputer; 4],
+    pub motors: [FeedbackToComputer; 2],
 }
 
 impl FeedbackFrame {
-    pub fn from_group<M1, M2, M3, M4>(motor_group: &MotorGroup<M1, M2, M3, M4>) -> Self
+    pub fn from_group<M1, M2>(motor_group: &MotorGroup<M1, M2>) -> Self
     where
         M1: Motor,
         M2: Motor,
-        M3: Motor,
-        M4: Motor,
     {
         Self {
             motors: [
                 FeedbackToComputer::from_provider(&motor_group.motor1),
                 FeedbackToComputer::from_provider(&motor_group.motor2),
-                FeedbackToComputer::from_provider(&motor_group.motor3),
-                FeedbackToComputer::from_provider(&motor_group.motor4),
             ],
         }
     }

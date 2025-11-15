@@ -2,9 +2,9 @@ use crate::{com_handler::{CommandFrame, FeedbackFrame, command_frame::CommandFro
 
 const START_MARKER: u8 = 0xAA;
 const FRAME_ID_SIZE: usize = 2;
-const FEEDBACK_PAYLOAD_SIZE: usize = core::mem::size_of::<FeedbackFrame>(); // 20 bytes
+const FEEDBACK_PAYLOAD_SIZE: usize = core::mem::size_of::<FeedbackFrame>(); // 10 bytes
 const FEEDBACK_FRAME_SIZE: usize = 1 + FRAME_ID_SIZE + FEEDBACK_PAYLOAD_SIZE + 1; // 1 byte for START_MARKER and 1 byte for Checksum
-const COMMAND_PAYLOAD_SIZE: usize = core::mem::size_of::<CommandFrame>(); // 16 bytes
+const COMMAND_PAYLOAD_SIZE: usize = core::mem::size_of::<CommandFrame>(); // 8 bytes
 const COMMAND_FRAME_SIZE: usize = 1 + FRAME_ID_SIZE + COMMAND_PAYLOAD_SIZE + 1; // 1 byte for START_MARKER and 1 byte for Checksum
 
 pub struct ComHandler {
@@ -24,13 +24,10 @@ impl ComHandler {
         }
     }
 
-    pub fn run<M1, M2, M3, M4>(&mut self, motor_group: &mut MotorGroup<M1, M2, M3, M4>) 
+    pub fn run<M1, M2>(&mut self, motor_group: &mut MotorGroup<M1, M2>)
     where
         M1: Motor,
         M2: Motor,
-        M3: Motor,
-        M4: Motor,  
-
     {
         if self.first_run {
             self.send_feedback(motor_group);
@@ -75,13 +72,10 @@ impl ComHandler {
         None
     }
 
-    fn send_feedback<M1, M2, M3, M4>(&mut self, motor_group: &MotorGroup<M1, M2, M3, M4>)
+    fn send_feedback<M1, M2>(&mut self, motor_group: &MotorGroup<M1, M2>)
     where
         M1: Motor,
-        M2: Motor,
-        M3: Motor,
-        M4: Motor,    
-    
+        M2: Motor,  
     {
         let frame = self.build_feedback_frame(motor_group);
 
@@ -90,12 +84,10 @@ impl ComHandler {
         self.frame_id = self.next_frame_id();
     }
 
-    fn build_feedback_frame<M1, M2, M3, M4>(&mut self, motor_group: &MotorGroup<M1, M2, M3, M4>) -> [u8; FEEDBACK_FRAME_SIZE] 
+    fn build_feedback_frame<M1, M2>(&mut self, motor_group: &MotorGroup<M1, M2>) -> [u8; FEEDBACK_FRAME_SIZE] 
     where
         M1: Motor,
-        M2: Motor,
-        M3: Motor,
-        M4: Motor,    
+        M2: Motor,  
     {
         let feedback_frame = FeedbackFrame::from_group(motor_group);
         let frame_id_bytes = self.frame_id.to_be_bytes();
@@ -121,8 +113,8 @@ impl ComHandler {
 
         let mut command = CommandFrame::default();
 
-        let command_size = COMMAND_PAYLOAD_SIZE / 4;
-        for i in 0..4 {
+        let command_size = COMMAND_PAYLOAD_SIZE / 2;
+        for i in 0..2 {
             let start = i * command_size;
             let end = start + command_size;
 

@@ -89,7 +89,7 @@ class MainWindow(QMainWindow):
         layout = QHBoxLayout()
 
         # 4 panels, one per motor
-        for i in range(4):
+        for i in range(2):
             layout.addWidget(MotorPanel(i))
 
         container.setLayout(layout)

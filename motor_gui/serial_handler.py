@@ -7,7 +7,7 @@ from shared_data import command_frame, command_lock
 
 START_MARKER = 0xAA
 FRAME_ID_SIZE = 2
-FEEDBACK_SIZE = 20   # 4 motors × 5 bytes each
+FEEDBACK_SIZE = 10   # 4 motors × 5 bytes each
 CHECKSUM_SIZE = 1
 FRAME_SIZE = 1 + FRAME_ID_SIZE + FEEDBACK_SIZE + CHECKSUM_SIZE
 PORT = '/dev/ttyACM0'

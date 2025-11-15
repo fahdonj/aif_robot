@@ -19,32 +19,10 @@ fn main() -> ! {
     serial::set_port(arduino_hal::default_serial!(dp, pins, 115200));
 
     // Timers for PWM
-    let timer0 = Timer0Pwm::new(dp.TC0, Prescaler::Prescale64);    
-    let timer1 = Timer1Pwm::new(dp.TC1, Prescaler::Prescale64);    
-
-    // NOT MAPPED TO IO FOR NOW
-    let motor2 = DcMotor::new(
-        pins.d5.into_output().into_pwm(&timer0), 
-        pins.d3.into_output(), 
-        pins.d4.into_output());        
-
-    let motor3 = DcMotor::new(
-        pins.d10.into_output().into_pwm(&timer1), 
-        pins.d12.into_output(), 
-        pins.d13.into_output());
-
-    let motor4 = DcMotor::new(
-        pins.d9.into_output().into_pwm(&timer1), 
-        pins.d11.into_output(), 
-        pins.d2.into_output());
-    // NOT MAPPED TO IO FOR NOW
-
-    let motor1 = DcMotor::new(
-        pins.d6.into_output().into_pwm(&timer0), 
-        pins.d8.into_output(), 
-        pins.d7.into_output());
-
-    let mut motor_group = MotorGroup::new(motor1, motor2, motor3, motor4);
+    let timer0 = Timer0Pwm::new(dp.TC0, Prescaler::Prescale64);      
+    
+    // Motor group
+    let mut motor_group = build_motor_group!(pins, timer0);
 
     // Com handler
     let mut com_handler = ComHandler::new();
@@ -53,4 +31,26 @@ fn main() -> ! {
         com_handler.run(&mut motor_group);
         motor_group.run();
     }
+}
+
+#[macro_export]
+macro_rules! build_motor_group {
+    ($pins:expr, $timer0:expr) => {{
+
+        let motor1 = DcMotor::new(
+            $pins.d6.into_output().into_pwm(&$timer0), 
+            $pins.d8.into_output(), 
+            $pins.d7.into_output(),
+            $pins.d2.into_floating_input(),
+            $pins.d4.into_floating_input());
+
+        let motor2 = DcMotor::new(
+            $pins.d5.into_output().into_pwm(&$timer0), 
+            $pins.d9.into_output(), 
+            $pins.d10.into_output(),
+            $pins.d3.into_floating_input(), 
+            $pins.d12.into_floating_input());           
+
+        MotorGroup::new(motor1, motor2)
+    }};
 }

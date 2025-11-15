@@ -33,13 +33,13 @@ impl CommandFromComputer {
 
 #[repr(C)]
 pub struct CommandFrame {
-    pub motors: [CommandFromComputer; 4],
+    pub motors: [CommandFromComputer; 2],
 }
 
 impl Default for CommandFrame {
     fn default() -> Self {
         Self {
-            motors: [CommandFromComputer::default(); 4],
+            motors: [CommandFromComputer::default(); 2],
         }
     }
 }

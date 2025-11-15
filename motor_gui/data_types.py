@@ -24,7 +24,7 @@ class CommandMotor:
         self.enable_operation = False
         self.reset_fault = False
         self.stop = False
-        self.new_mode = 4
+        self.new_mode = 0
         self.target_velocity = 0  # signed int16
 
     def to_bytes(self) -> bytes:
@@ -41,7 +41,7 @@ class CommandMotor:
 class CommandFrame:
     def __init__(self):
         self.seq_id = 1
-        self.motors = [CommandMotor() for _ in range(4)]
+        self.motors = [CommandMotor() for _ in range(2)]
 
     def to_bytes(self) -> bytes:
         # Payload: seq_id (u16, little endian) + 4 motors
