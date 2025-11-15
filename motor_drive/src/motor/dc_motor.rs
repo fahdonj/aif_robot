@@ -5,9 +5,10 @@ use crate::motor::{Motor, MotorFeedbackProvider, MotorMode, MotorState, MotorErr
 
 pub struct DcMotor<TC, PWM: PwmPinOps<TC>, IN1: PinOps, IN2: PinOps> 
 {
-    state : MotorState, 
-    mode : MotorMode,
-    error : MotorError,
+    state: MotorState, 
+    mode: MotorMode, 
+    error: MotorError,
+    requested_mode: Option<MotorMode>,       
     set_velocity: i16,
     act_velocity: i16,
     max_velocity: i16,
@@ -20,6 +21,11 @@ pub struct DcMotor<TC, PWM: PwmPinOps<TC>, IN1: PinOps, IN2: PinOps>
 impl<TC, PWM: PwmPinOps<TC>, IN1: PinOps, IN2: PinOps> Motor for  DcMotor<TC, PWM, IN1, IN2> {
     fn power_on(&mut self) {
         if self.state != MotorState::Idle {
+            return;
+        }
+
+        if self.mode == MotorMode::NoMode {
+            self.set_error(MotorError::NoModeSelected);
             return;
         }
 
@@ -52,8 +58,8 @@ impl<TC, PWM: PwmPinOps<TC>, IN1: PinOps, IN2: PinOps> Motor for  DcMotor<TC, PW
         self.act_velocity = velocity; // temp
     }
 
-    fn set_mode(&mut self, mode: MotorMode) {
-        self.mode = mode;
+    fn request_mode_change(&mut self, new_mode: MotorMode) {
+        self.requested_mode = Some(new_mode);
     }
     
     fn stop(&mut self) {
@@ -70,14 +76,23 @@ impl<TC, PWM: PwmPinOps<TC>, IN1: PinOps, IN2: PinOps> Motor for  DcMotor<TC, PW
             return;
         }
         self.state = MotorState::Idle;
+        self.error = MotorError::NoError;
         self.set_velocity = 0;
         self.act_velocity = 0;
     }
 
-    fn update(&mut self) {
+    fn run(&mut self) {
+        if let Some(new_mode) = self.requested_mode {
+            if self.state == MotorState::Idle {
+                self.mode = new_mode;
+                self.requested_mode = None;
+            }
+        }
+
         if self.state != MotorState::Running {
             return;
         }
+        
         self.set_direction(self.set_velocity > 0);
 
         let velocity_abs = self.set_velocity.abs() as u16;
@@ -116,6 +131,7 @@ impl<TC, PWM: PwmPinOps<TC>, IN1: PinOps, IN2: PinOps> DcMotor<TC, PWM, IN1, IN2
             state: MotorState::Fault,
             mode: MotorMode::NoMode,
             error: MotorError::NoError,
+            requested_mode: None,
             set_velocity: 0,
             act_velocity: 0,
             max_velocity: 170,  // RPM
@@ -138,5 +154,10 @@ impl<TC, PWM: PwmPinOps<TC>, IN1: PinOps, IN2: PinOps> DcMotor<TC, PWM, IN1, IN2
             self.in1_pin.set_low();
             self.in2_pin.set_high();             
         }
+    }
+
+    fn set_error(&mut self, error: MotorError) {
+        self.state = MotorState::Fault;
+        self.error = error;
     }
 }

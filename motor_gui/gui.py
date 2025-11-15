@@ -7,6 +7,7 @@ from PyQt6.QtWidgets import (
 from PyQt6.QtCore import Qt
 from shared_data import command_frame, command_lock
 from serial_handler import SerialHandler
+import threading
 
 
 class MotorPanel(QGroupBox):
@@ -37,7 +38,7 @@ class MotorPanel(QGroupBox):
         # Velocity
         row = QHBoxLayout()
         self.slider = QSlider(Qt.Orientation.Horizontal)
-        self.slider.setRange(-1000, 1000)
+        self.slider.setRange(-170, 170)
         self.slider.setValue(0)
         self.slider.valueChanged.connect(self.on_velocity_change)
         row.addWidget(QLabel("Vel:"))
@@ -68,11 +69,14 @@ class MotorPanel(QGroupBox):
     def on_reset_toggle(self):
         with command_lock:
             m = command_frame.motors[self.motor_index]
-            # When pressed, trigger a reset fault pulse
-            m.reset_fault = self.reset_button.isChecked()
-        # Immediately release after short delay — emulate pulse
-        if self.reset_button.isChecked():
-            self.reset_button.setChecked(False)            
+            m.reset_fault = True
+
+        # Automatic reset after a certain amount of time
+        threading.Timer(0.5, self.clear_reset_fault).start()                    
+
+    def clear_reset_fault(self):
+        with command_lock:
+            command_frame.motors[self.motor_index].reset_fault = False
 
 
 class MainWindow(QMainWindow):

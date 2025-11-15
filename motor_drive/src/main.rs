@@ -51,5 +51,6 @@ fn main() -> ! {
 
     loop {
         com_handler.run(&mut motor_group);
+        motor_group.run();
     }
 }

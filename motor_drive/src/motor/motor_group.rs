@@ -36,6 +36,13 @@ where
         apply_command_to_motor(&mut self.motor4, &command_frame.motors[3]);
     }
 
+    pub fn run(&mut self) {
+        self.motor1.run();
+        self.motor2.run();
+        self.motor3.run();
+        self.motor4.run();
+    }
+
 }
 
 fn apply_command_to_motor<T: Motor>(motor: &mut T, command: &CommandFromComputer) {
@@ -54,7 +61,7 @@ fn apply_command_to_motor<T: Motor>(motor: &mut T, command: &CommandFromComputer
     }
 
     if let Some(mode) = MotorMode::from_u8(command.new_mode) {
-        motor.set_mode(mode);
+        motor.request_mode_change(mode);
     }
 
     motor.set_target_velocity(command.target_velocity);

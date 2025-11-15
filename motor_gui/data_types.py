@@ -4,7 +4,8 @@ START_MARKER = 0xAA
 
 class MotorError(Enum):
     NoError = 0
-    VelocityOutOfBounds = 1
+    NoModeSelected = 1
+    VelocityOutOfBounds = 2
 
 class MotorMode(Enum):
     NoMode = 0

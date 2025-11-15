@@ -11,8 +11,8 @@ impl MotorMode {
         match value {
             0 => Some(MotorMode::NoMode),
             1 => Some(MotorMode::VelocityControl),
-            3 => Some(MotorMode::PositionControl),
-            4 => Some(MotorMode::TorqueControl),
+            2 => Some(MotorMode::PositionControl),
+            3 => Some(MotorMode::TorqueControl),
             _ => None
         }
     }
