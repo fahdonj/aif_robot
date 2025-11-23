@@ -1,11 +1,15 @@
-use arduino_hal::{hal::port::{PD0, PD1}, pac::USART0, port::{mode::{Input, Output}, Pin}, Usart};
+use arduino_hal::{hal::port::{PE0, PE1}, pac::USART0, port::{mode::{Input, Output}, Pin}, Usart};
 
-pub static mut SERIAL_PORT: Option<Usart<USART0,Pin<Input,PD0>,Pin<Output,PD1>>> = None;
+pub static mut SERIAL_PORT: Option<Usart<USART0,Pin<Input,PE0>,Pin<Output,PE1>>> = None;
 
-pub fn set_port(port: Usart<USART0,Pin<Input,PD0>,Pin<Output,PD1>>) {
-    unsafe {
-        SERIAL_PORT = Some(port);
-    }
+#[macro_export]
+macro_rules! set_port {
+    ($port:expr) => {
+        unsafe {
+            use crate::serial::SERIAL_PORT;
+            SERIAL_PORT = Some($port);
+        }        
+    };
 }
 
 #[macro_export]
