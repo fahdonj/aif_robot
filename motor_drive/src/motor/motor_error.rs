@@ -1,8 +1,6 @@
+#[derive(Copy,Clone,PartialEq)]
 pub enum MotorError {
-    NotPowered,
-    AlreadyPowered,
-    AlreadyOff,
-    Faulted,
-    NotFaulted,
-    VelocityOutOfBounds
+    NoError = 0,
+    NoModeSelected = 1,
+    VelocityOutOfBounds = 2,
 }

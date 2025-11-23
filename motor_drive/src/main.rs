@@ -1,59 +1,69 @@
 #![no_std]
 #![no_main]
+#![feature(abi_avr_interrupt)]
+
+mod motor;
+mod com_handler;
+mod serial;
+mod utils;
 
 use panic_halt as _;
 use arduino_hal::simple_pwm::*;
-
-use crate::{controller::{Controller, MultiMotorController}, dispatcher::MessageDispatcher, motor::DcMotor};
-
-mod common;
-mod dispatcher;
-mod controller;
-mod motor;
-mod serial;
+use crate::{
+    com_handler::ComHandler,
+    motor::{DcMotor, MotorGroup}
+};
 
 #[arduino_hal::entry]
 fn main() -> ! {
-
-    // IO
+    // --- Initialize peripherals ---
     let dp = arduino_hal::Peripherals::take().unwrap();
     let pins = arduino_hal::pins!(dp);
 
-    let timer0 = Timer0Pwm::new(dp.TC0, Prescaler::Prescale64);    
-    let timer1 = Timer1Pwm::new(dp.TC1, Prescaler::Prescale64);
+    // --- Initialize the millis timer ---
+    utils::millis_init(dp.TC0);
 
-    // NOT MAPPED TO IO FOR NOW
-    let motor2 = DcMotor::new(
-        pins.d5.into_output().into_pwm(&timer0), 
-        pins.d3.into_output(), 
-        pins.d4.into_output());        
+    // --- Enable interrupts globally ---
+    unsafe { avr_device::interrupt::enable() };    
 
-    let motor3 = DcMotor::new(
-        pins.d10.into_output().into_pwm(&timer1), 
-        pins.d12.into_output(), 
-        pins.d13.into_output());
+    // --- Serial setup ---
+    set_port!(arduino_hal::default_serial!(dp, pins, 115200));    
 
-    let motor4 = DcMotor::new(
-        pins.d9.into_output().into_pwm(&timer1), 
-        pins.d11.into_output(), 
-        pins.d2.into_output());
-    // NOT MAPPED TO IO FOR NOW
+    // --- PWM Timer setup ---
+    let timer3 = Timer3Pwm::new(dp.TC3, Prescaler::Prescale64);
+    
+    // --- Motors ---
+    let mut motor_group = build_motor_group!(pins, timer3);
 
-    let motor1 = DcMotor::new(
-        pins.d6.into_output().into_pwm(&timer0), 
-        pins.d8.into_output(), 
-        pins.d7.into_output());    
+    // --- Communication handler ---
+    let mut com_handler = ComHandler::new();
 
-    let mut controller = MultiMotorController::new(motor1, motor2, motor3, motor4);
-    let mut message_dispatcher = MessageDispatcher::new();
-
-    // Serial
-    serial::set_port(arduino_hal::default_serial!(dp, pins, 9600));
-
-    publish_serial!("hello world \r".as_bytes());
-
+    // --- Main loop ---
     loop {
-        message_dispatcher.process(&mut controller);
-        controller.process();
+        com_handler.run(&mut motor_group);
+        motor_group.run();
     }
+}
+
+// ----------------- Helper Functions -----------------
+#[macro_export]
+macro_rules! build_motor_group {
+    ($pins:expr, $timer3:expr) => {{
+
+        let motor1 = DcMotor::new(
+            $pins.d2.into_output().into_pwm(&$timer3), 
+            $pins.d22.into_output(), 
+            $pins.d23.into_output(),
+            $pins.d18.into_floating_input(),
+            $pins.d30.into_floating_input());
+
+        let motor2 = DcMotor::new(
+            $pins.d3.into_output().into_pwm(&$timer3), 
+            $pins.d24.into_output(), 
+            $pins.d25.into_output(),
+            $pins.d19.into_floating_input(),
+            $pins.d31.into_floating_input());
+
+        MotorGroup::new(motor1, motor2)
+    }};
 }
