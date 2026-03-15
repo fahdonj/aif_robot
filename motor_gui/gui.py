@@ -38,7 +38,7 @@ class MotorPanel(QGroupBox):
         # Velocity
         row = QHBoxLayout()
         self.slider = QSlider(Qt.Orientation.Horizontal)
-        self.slider.setRange(-170, 170)
+        self.slider.setRange(-110, 110)
         self.slider.setValue(0)
         self.slider.valueChanged.connect(self.on_velocity_change)
         row.addWidget(QLabel("Vel:"))

@@ -165,7 +165,7 @@ where
             requested_mode: None,
             set_velocity: 0,
             act_velocity: 0,
-            max_velocity: 170,  // RPM
+            max_velocity: 110,  // RPM
             pwm_pin,
             in1_pin,
             in2_pin,
